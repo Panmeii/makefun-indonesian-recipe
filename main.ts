@@ -24,7 +24,7 @@ Bumbu: 8 shallots, 4 garlic cloves, 5 dried red chillies, 3cm ginger, 3cm galang
 1. Blend the bumbu smooth.
 2. Simmer bumbu, coconut milk and aromatics in a wok over medium heat 10 minutes, stirring, until the oil separates.
 3. Add beef, coat well, then cook low and uncovered 2.5–3 hours, stirring every 15 minutes, until the sauce thickens and darkens.
-4. Stir in kerisik and palm sugar; cook on until the meat shreds with a fork, dark and glossy in its own oil.
+4. Stir in kerisik and palm sugar; keep cooking until the meat shreds with a fork, dark and glossy in its own oil.
 5. Rest 10 minutes. Serve with warm rice — tender, smoky beef, coconut-rich, with a slow chilli warmth that builds with every bite.`;
 
 const MAX_CHARS = 1000;
@@ -127,6 +127,21 @@ if (titleMentions !== 1) {
 const timeCues = text.match(/\d+(\.\d+)?(–\d+(\.\d+)?)?\s*(minutes|hours)/g) ?? [];
 if (timeCues.length < 2) {
   fail(`entry has only ${timeCues.length} time cues`);
+}
+
+// 10. Parent revision: every numbered step must end with a full stop, so
+//     no step is left as a dangling fragment.
+for (const step of stepLines) {
+  if (!step.endsWith(".")) {
+    fail(`step does not end with a full stop: ${step}`);
+  }
+}
+
+// 11. Parent revision: no control characters (tabs, etc.) may sneak in.
+//     Newlines are the recipe's own line breaks, so they are allowed;
+//     every other C0 control character is not.
+if (/[\u0000-\u0009\u000b\u000c\u000e-\u001f]/.test(text)) {
+  fail("entry contains control characters");
 }
 
 console.log(`wrote ${outPath} (${text.length} chars, ${stepLines.length} steps)`);
